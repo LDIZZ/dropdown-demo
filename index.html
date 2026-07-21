@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design System — Dropdown</title>
+
+  <!-- ============================================================
+       ДИЗАЙН-СИСТЕМА: ТОКЕНЫ
+       Здесь объявлены "переменные" системы. Компоненты ниже
+       ссылаются на них по имени. Если переименовать имя здесь,
+       но не поменять ссылку в компоненте — компонент сломается.
+       Это и есть та поломка, которую git не заметит.
+       ============================================================ -->
+  <style>
+    :root {
+      --brand-primary: #2f6bff;   /* главный цвет бренда   */
+      --brand-surface: #ffffff;   /* фон поверхностей       */
+      --brand-border:  #d9dee7;   /* границы                */
+      --brand-text:    #1a1f29;   /* основной текст         */
+      --brand-muted:   #6b7280;   /* приглушённый текст     */
+      --radius:        10px;
+      --gap:           12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f4f6fa;
+      color: var(--brand-text);
+      margin: 0;
+      padding: 48px 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .page { width: 100%; max-width: 420px; }
+
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .subtitle { color: var(--brand-muted); font-size: 14px; margin: 0 0 32px; }
+
+    .label { font-size: 13px; font-weight: 600; margin-bottom: 6px; display: block; }
+
+    /* ============================================================
+       КОМПОНЕНТ: DROPDOWN
+       Обрати внимание — он НЕ хранит свой цвет.
+       Он ССЫЛАЕТСЯ на токен: var(--brand-primary).
+       В этом вся идея дизайн-системы: один источник истины.
+       ============================================================ -->
+    .dropdown { position: relative; margin-bottom: var(--gap); }
+
+    .dropdown-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--brand-surface);
+      border: 1.5px solid var(--brand-border);
+      border-radius: var(--radius);
+      font-size: 15px;
+      color: var(--brand-text);
+      cursor: pointer;
+      transition: border-color .15s ease;
+    }
+
+    /* Вот здесь компонент ИСПОЛЬЗУЕТ токен бренда: */
+    .dropdown-trigger:hover,
+    .dropdown.open .dropdown-trigger {
+      border-color: var(--brand-primary);
+    }
+
+    .dropdown-trigger .chevron {
+      transition: transform .18s ease;
+      color: var(--brand-muted);
+    }
+    .dropdown.open .chevron { transform: rotate(180deg); }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0; right: 0;
+      background: var(--brand-surface);
+      border: 1.5px solid var(--brand-border);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 24px rgba(20,30,60,.10);
+      overflow: hidden;
+      display: none;
+      z-index: 10;
+    }
+    .dropdown.open .dropdown-menu { display: block; }
+
+    .dropdown-item {
+      padding: 11px 14px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .dropdown-item:hover { background: #f0f4ff; }
+
+    /* Выбранный пункт подсвечивается цветом бренда — снова токен: */
+    .dropdown-item.selected {
+      color: var(--brand-primary);
+      font-weight: 600;
+    }
+
+    .hint {
+      margin-top: 28px;
+      padding: 14px 16px;
+      background: #eef2fb;
+      border-radius: var(--radius);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--brand-muted);
+    }
+    .hint b { color: var(--brand-text); }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>Дизайн-система</h1>
+    <p class="subtitle">Компонент: Dropdown (живой, кликается)</p>
+
+    <label class="label">Выбери продукт</label>
+    <div class="dropdown" id="dd">
+      <div class="dropdown-trigger" id="ddTrigger">
+        <span id="ddValue">Не выбрано</span>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="dropdown-menu" id="ddMenu">
+        <div class="dropdown-item" data-value="MedFlow">MedFlow</div>
+        <div class="dropdown-item" data-value="Fridgy">Fridgy</div>
+        <div class="dropdown-item" data-value="Nikohealth">Nikohealth</div>
+      </div>
+    </div>
+
+    <div class="hint">
+      <b>Что тут проверять глазами:</b> наведи мышку на поле — граница должна
+      стать синей. Кликни — меню открывается, стрелка переворачивается.
+      Выбери пункт — он подсвечивается синим. Весь синий берётся из
+      <b>одного токена</b> <code>--brand-primary</code>.
+    </div>
+  </div>
+
+  <script>
+    // Простая логика дропдауна. Код инженерный —
+    // тебе его читать НЕ нужно. Ты проверяешь результат глазами выше.
+    var dd = document.getElementById('dd');
+    var trigger = document.getElementById('ddTrigger');
+    var menu = document.getElementById('ddMenu');
+    var valueLabel = document.getElementById('ddValue');
+
+    trigger.addEventListener('click', function (e) {
+      e.stopPropagation();
+      dd.classList.toggle('open');
+    });
+
+    menu.addEventListener('click', function (e) {
+      var item = e.target.closest('.dropdown-item');
+      if (!item) return;
+      valueLabel.textContent = item.getAttribute('data-value');
+      menu.querySelectorAll('.dropdown-item').forEach(function (i) {
+        i.classList.remove('selected');
+      });
+      item.classList.add('selected');
+      dd.classList.remove('open');
+    });
+
+    document.addEventListener('click', function () {
+      dd.classList.remove('open');
+    });
+  </script>
+</body>
+</html>
